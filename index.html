@@ -99,12 +99,25 @@
     .meta { display: block; font-size: 1rem; }
     .arrow { font-weight: 700; font-size: 1.35rem; }
     footer { margin-top: 3rem; font-weight: 700; }
+    .cal { margin: 0 0 3rem; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 0.75rem; }
+    .cal-dow { font-weight: 700; font-size: 0.8rem; text-align: center; padding-bottom: 0.25rem; }
+    .cal-cell { position: relative; aspect-ratio: 1; background: var(--muted); opacity: 0.15; }
+    .cal a.cal-cell { opacity: 1; background: none; display: block; }
+    .cal a.cal-cell img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .cal a.cal-cell:hover, .cal a.cal-cell:focus-visible { outline: 4px solid var(--hl); outline-offset: -4px; background: none; }
+    .cal-num { position: absolute; top: 0; left: 0; background: var(--box); color: var(--box-fg); font-weight: 700; font-size: 0.75rem; padding: 0.1rem 0.35rem; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
   <main>
     <h1><span class="hl">Stamen</span><br><span class="hl">#30DayMapChallenge</span></h1>
     <p class="lede">Maps made by the <a href="https://stamen.com/">Stamen</a> team for the 2026 <a href="https://30daymapchallenge.com/">#30DayMapChallenge</a>.</p>
+
+    <section class="cal">
+      <h2>November 2026</h2>
+      <div class="cal-grid" id="cal"></div>
+    </section>
 
     <section>
       <h2>2026 maps</h2>
@@ -123,7 +136,7 @@
     // Several maps can share the same day.
     // A page inside this repo can use a relative url, like "funkiest-interstate/".
     const MAPS = [
-      { day: 1, title: "Time Zone Inversions",  author: "Alan McConchie", url: "https://mappingmashups.github.io/time-zone-inversions/" },
+      { day: 1, title: "Backwards Clocks: Time Zone Inversions",  author: "Alan McConchie", url: "https://mappingmashups.github.io/time-zone-inversions/" },
       { day: 2, title: "Interrupted Contours",  author: "Alan McConchie", url: "https://mappingmashups.github.io/contourvolution/" },
       { day: 3, title: "Voronoi Highways",      author: "Alan McConchie", url: "https://mappingmashups.github.io/voronoi-highways/" },
       { day: 4, title: "Candy Clusters",        author: "Kelsey Taylor",  url: "https://stamen.github.io/candy-clusters/" },
@@ -223,6 +236,22 @@
         li.append(a);
         list.append(li);
       });
+
+    // ── Calendar: one cell per day, Sunday first; Nov 1, 2026 is a Sunday ──
+    const cal = document.getElementById("cal");
+    ["S","M","T","W","T","F","S"].forEach(d => { const e = document.createElement("div"); e.className = "cal-dow"; e.textContent = d; cal.append(e); });
+    const byDay = {}; MAPS.forEach(m => { byDay[m.day] = byDay[m.day] || m; });
+    for (let d = 1; d <= 35; d++) {
+      const m = byDay[d];
+      if (d <= 30 && m) {
+        const a = document.createElement("a"); a.className = "cal-cell"; a.href = m.url;
+        a.title = "Day " + d + ": " + m.title + " · " + m.author;
+        const img = document.createElement("img"); img.src = "thumbs/day-" + String(d).padStart(2, "0") + ".jpg"; img.alt = ""; img.loading = "lazy";
+        const n = document.createElement("span"); n.className = "cal-num"; n.textContent = d;
+        a.setAttribute("aria-label", "Day " + d + ": " + m.title);
+        a.append(img, n); cal.append(a);
+      } else { const e = document.createElement("div"); e.className = "cal-cell"; e.setAttribute("aria-hidden", "true"); cal.append(e); }
+    }
   </script>
 </body>
 </html>
